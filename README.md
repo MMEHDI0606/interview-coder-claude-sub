@@ -1,307 +1,223 @@
-# CodeInterviewAssist
+# Interview Coder, on your $20 Claude plan
 
-> ## ⚠️ IMPORTANT NOTICE TO THE COMMUNITY ⚠️
-> 
-> **This is a free, open-source initiative - NOT a full-service product!**
-> 
-> There are numerous paid interview preparation tools charging hundreds of dollars for comprehensive features like live audio capture, automated answer generation, and more. This project is fundamentally different:
-> 
-> - This is a **small, non-profit, community-driven project** with zero financial incentive behind it
-> - The entire codebase is freely available for anyone to use, modify, or extend
-> - Want features like voice support? You're welcome to integrate tools like OpenAI's Whisper or other APIs
-> - New features should come through **community contributions** - it's unreasonable to expect a single maintainer to implement premium features for free
-> - The maintainer receives no portfolio benefit, monetary compensation, or recognition for this work
-> 
-> **Before submitting feature requests or expecting personalized support, please understand this project exists purely as a community resource.** If you value what's been created, the best way to show appreciation is by contributing code, documentation, or helping other users.
+Screenshot a coding problem and get a worked solution in an overlay window. It runs on the Claude Pro subscription you already have: no API key, no per-request bill, and no separate Interview Coder subscription.
 
-> ## 🔑 NO API KEY NEEDED
->
-> Requests run through [Claude Code](https://code.claude.com) on your machine, using the account it is logged in to, and count against that account's limits. If the app says Claude Code was not found or is not logged in:
->
-> - Run `claude auth status` in a terminal to check the login, and `claude auth login` to log in
-> - Select **Check Again** in the app
->
-> The configuration file is stored at: `C:\Users\[USERNAME]\AppData\Roaming\interview-coder-v1\config.json` (on Windows) or `/Users/[USERNAME]/Library/Application Support/interview-coder-v1/config.json` (on macOS)
+It works by driving [Claude Code](https://code.claude.com), which is included in Claude Pro ($20/month), using your own login.
 
-## Free, Open-Source AI-Powered Interview Preparation Tool
+**Contents:** [Why](#why) · [What it does](#what-it-does) · [What you need](#what-you-need) · [Run it](#run-it) · [Use it](#use-it) · [Models and limits](#models-and-limits) · [How it works](#how-it-works) · [Privacy](#privacy) · [Settings](#settings) · [Development](#development) · [Troubleshooting](#troubleshooting) · [FAQ](#faq) · [Limitations](#limitations)
 
-This project provides a powerful alternative to premium coding interview platforms. It delivers the core functionality of paid interview preparation tools but in a free, open-source package. Using your own Claude Code login, you get access to advanced features like AI-powered problem analysis, solution generation, and debugging assistance.
+## Why
 
-### Why This Exists
+Tools like this usually cost money in one of two ways: a dedicated subscription, or an API key that bills you for every screenshot. If you already pay for Claude, you're paying twice for the same thing.
 
-The best coding interview tools are often behind expensive paywalls, making them inaccessible to many students and job seekers. This project provides the same powerful functionality without the cost barrier, letting you:
+This version uses the plan you have.
 
-- Use your existing Claude plan, with no separate API key
-- Run everything locally on your machine with complete privacy
-- Make customizations to suit your specific needs
-- Learn from and contribute to an open-source tool
+| | This app | API-key version | Dedicated subscription |
+|---|---|---|---|
+| Extra cost on top of Claude Pro | None | Pay per request | Another monthly fee |
+| API key to create and store | No | Yes | No |
+| Setup | Log in to Claude Code once | Create, fund and paste a key | Create an account |
+| What limits you | Your Claude plan's usage limits | Your API balance | The vendor's terms |
+| Source code | Open | Varies | Usually closed |
 
-### Customization Possibilities
+## What it does
 
-The codebase is designed to be adaptable:
+- **Solve:** reads the problem from your screenshots and returns commented code, the reasoning behind it, and time and space complexity.
+- **Debug:** screenshot your code or a failing test. Claude still has the problem and its own solution in context, and returns corrected code with an analysis.
+- **Work in your language:** Python, JavaScript, Java, Go, C++, C#, Swift, Kotlin, Ruby, SQL and R.
+- **Stay out of the way:** an always-on-top window you can move, fade, hide and control entirely from the keyboard.
+- **Stay out of screen shares:** the window asks the operating system to leave it out of screen capture. This is not guaranteed. Newer Zoom versions and macOS screen recording can still show it.
 
-- **AI Models**: The app uses Claude through Claude Code. You can modify the code to integrate with other providers. The Claude Code integration is in `electron/claudeCli.ts`, prompts are in `electron/ProcessingHelper.ts`, and UI settings are in `src/components/Settings/SettingsDialog.tsx`.
-- **Languages**: Add support for additional programming languages
-- **Features**: Extend the functionality with new capabilities 
-- **UI**: Customize the interface to your preferences
+## What you need
 
-All it takes is modest JavaScript/TypeScript knowledge and understanding of the API you want to integrate.
-
-## Features
-
-- 🎯 99% Invisibility: Undetectable window that bypasses most screen capture methods
-- 📸 Smart Screenshot Capture: Capture both question text and code separately for better analysis
-- 🤖 AI-Powered Analysis: Automatically extracts and analyzes coding problems using Claude
-- 💡 Solution Generation: Get detailed explanations and solutions with time/space complexity analysis
-- 🔧 Real-time Debugging: Debug your code with AI assistance and structured feedback
-- 🎨 Advanced Window Management: Freely move, resize, change opacity, and zoom the window
-- 🔄 Model Selection: Choose between Claude Sonnet, Opus and Fable
-- 🔒 Privacy-Focused: Your screenshots only leave your computer in requests to Claude
-
-## Global Commands
-
-The application uses unidentifiable global keyboard shortcuts that won't be detected by browsers or other applications:
-
-- Toggle Window Visibility: [Control or Cmd + B]
-- Move Window: [Control or Cmd + Arrow keys]
-- Take Screenshot: [Control or Cmd + H]
-- Delete Last Screenshot: [Control or Cmd + L]
-- Process Screenshots: [Control or Cmd + Enter]
-- Start New Problem: [Control or Cmd + R]
-- Quit: [Control or Cmd + Q]
-- Decrease Opacity: [Control or Cmd + []
-- Increase Opacity: [Control or Cmd + ]]
-- Zoom Out: [Control or Cmd + -]
-- Reset Zoom: [Control or Cmd + 0]
-- Zoom In: [Control or Cmd + =]
-
-## Invisibility Compatibility
-
-The application is invisible to:
-
-- Zoom versions below 6.1.6 (inclusive)
-- All browser-based screen recording software
-- All versions of Discord
-- Mac OS _screenshot_ functionality (Command + Shift + 3/4)
-
-Note: The application is **NOT** invisible to:
-
-- Zoom versions 6.1.6 and above
-  - https://zoom.en.uptodown.com/mac/versions (link to downgrade Zoom if needed)
-- Mac OS native screen _recording_ (Command + Shift + 5)
-
-## Prerequisites
-
-- Node.js (v16 or higher)
-- npm or bun package manager
+- A Claude plan that includes Claude Code. Pro is enough; Max and Team also work.
 - [Claude Code](https://code.claude.com), installed and logged in
-- Screen Recording Permission for Terminal/IDE
-  - On macOS:
-    1. Go to System Preferences > Security & Privacy > Privacy > Screen Recording
-    2. Ensure that CodeInterviewAssist has screen recording permission enabled
-    3. Restart CodeInterviewAssist after enabling permissions
-  - On Windows:
-    - No additional permissions needed
-  - On Linux:
-    - May require `xhost` access depending on your distribution
+- Node.js 20
+- On macOS, Screen Recording permission for the app or the terminal you start it from
 
-## Running the Application
+## Run it
 
-### Quick Start
+**1. Install Claude Code and log in.** Follow the [install guide](https://code.claude.com), then run:
 
-1. Clone the repository:
+```bash
+claude auth login
+claude auth status
+```
+
+The status should show `"loggedIn": true`. The app uses whichever account you log in with here.
+
+**2. Get the app and build it.**
 
 ```bash
 git clone https://github.com/MMEHDI0606/interview-coder-claude-sub.git
 cd interview-coder-claude-sub
-```
-
-2. Install dependencies:
-
-```bash
 npm install
+npm run build
 ```
 
-3. **RECOMMENDED**: Clean any previous builds:
+**3. Start it.**
 
 ```bash
-npm run clean
+npm run run-prod
 ```
 
-4. Run the appropriate script for your platform:
+If Claude Code is missing or logged out, the app opens on a welcome screen with instructions. Fix the login and select **Check Again**.
 
-**For Windows:**
+### Build an installer
+
+On Windows, run `npm run package-win`. The installer goes in `release/`.
+
+On macOS, `npm run package-mac` is set up to sign and notarize the app, which needs an Apple Developer ID. Without one, run the app from source as above.
+
+## Use it
+
+1. **Capture.** Press `Ctrl+H` to screenshot the problem. If it doesn't fit on one screen, scroll and take more. The app keeps the latest five.
+2. **Solve.** Press `Ctrl+Enter`. You get the reasoning, the code, and the complexity.
+3. **Debug.** Write or paste your code, run it, then press `Ctrl+H` on the code, error or failing test and `Ctrl+Enter` again. You get corrected code and a list of what was wrong.
+4. **Start over.** Press `Ctrl+R` before the next problem. This also cancels a solve in progress.
+
+### Tips for better answers
+
+- Include the constraints and at least one example in the screenshots.
+- Zoom in on small text before capturing.
+- Set the language before you solve. Claude writes the solution in that language.
+- When debugging, capture the expected and actual output along with the code.
+
+### Shortcuts
+
+On macOS, use `Cmd` instead of `Ctrl`.
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl+H` | Take a screenshot |
+| `Ctrl+L` | Delete the last screenshot |
+| `Ctrl+Enter` | Solve or debug |
+| `Ctrl+R` | Cancel and start over |
+| `Ctrl+B` | Show or hide the window |
+| `Ctrl+Arrow keys` | Move the window |
+| `Ctrl+[` / `Ctrl+]` | Decrease or increase opacity |
+| `Ctrl+-` / `Ctrl+0` / `Ctrl+=` | Zoom out, reset or zoom in |
+| `Ctrl+Q` | Quit |
+
+Hover over the gear icon to change the programming language or open the settings.
+
+## Models and limits
+
+Choose the model in the settings.
+
+| Model | Good for | On a Pro plan |
+|---|---|---|
+| **Sonnet** (default) | Most problems, fast answers | Best fit |
+| **Opus** | Harder problems that need deeper reasoning | Uses up your limits faster |
+| **Fable** | The hardest problems | May need extra usage credits |
+
+Every solve and debug counts against the same limits as the rest of your Claude usage, including chat. If you hit a limit, wait for it to reset or switch to a lighter model.
+
+In a quick test on Windows with Sonnet and one simple problem, a solve took about 9 seconds and a debug about 11. Harder problems take longer. The app gives up after three minutes.
+
+Plans and prices change, so check [Claude's pricing page](https://claude.com/pricing) for current details.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Screenshots] --> B[Electron app]
+    B -->|images and prompt| C[Claude Code process]
+    C -->|your login| D[Claude]
+    D --> C
+    C -->|structured JSON| B
+    B --> E[Overlay window]
+```
+
+- **A process that's ready before you are.** The app starts Claude Code in the background when it opens, so your first solve doesn't wait for it to load.
+- **One conversation per problem.** Debugging continues the conversation that produced the solution. Starting over ends that process and starts a clean one.
+- **One request per solve.** Claude returns the problem, code, reasoning and complexity together in a fixed JSON format, so the app doesn't have to guess where the code starts.
+- **Locked down.** Claude Code runs with its tools, hooks, MCP servers and your personal settings turned off. It can read the screenshots it's sent, but it can't run commands or open your files.
+- **Your plan, not a stray key.** The app ignores any `ANTHROPIC_API_KEY` set on your computer, so you aren't billed for API use by accident.
+
+## Privacy
+
+- Screenshots are stored on your computer and sent only to Claude, through your own account.
+- A screenshot captures your whole screen, so close anything you don't want to send.
+- Starting over deletes the current screenshots. Any that are left are deleted the next time the app starts.
+- Conversations aren't saved to your Claude Code history.
+- There is no account, server or analytics belonging to this app.
+
+## Settings
+
+Settings are saved in `config.json`:
+
+- **Windows:** `%APPDATA%\interview-coder-v1\config.json`
+- **macOS:** `~/Library/Application Support/interview-coder-v1/config.json`
+
+| Setting | Values | Default |
+|---|---|---|
+| `model` | `sonnet`, `opus`, `fable` | `sonnet` |
+| `language` | Any language in the app's list | `python` |
+| `opacity` | `0.1` to `1` | `1` |
+
+You can change all of these in the app. To reset them, close the app and delete the file.
+
+## Development
+
 ```bash
-stealth-run.bat
+npm run dev     # run with live reload
+npm run build   # production build
+npm run lint    # ESLint
 ```
 
-**For macOS/Linux:**
-```bash
-# Make the script executable first
-chmod +x stealth-run.sh
-./stealth-run.sh
-```
+The app is built with Electron, React, TypeScript, Vite and Tailwind CSS.
 
-**IMPORTANT**: The application window will be invisible by default! Use Ctrl+B (or Cmd+B on Mac) to toggle visibility.
+| Path | What's there |
+|---|---|
+| `electron/claudeCli.ts` | Starts Claude Code, sends screenshots, reads the answer |
+| `electron/ProcessingHelper.ts` | Prompts, and the solve and debug flow |
+| `electron/ScreenshotHelper.ts` | Screen capture and the screenshot queues |
+| `electron/shortcuts.ts` | Keyboard shortcuts |
+| `electron/ConfigHelper.ts` | Settings |
+| `electron/main.ts` | The overlay window |
+| `src/` | The interface |
 
-### Building Distributable Packages
+To change how answers are written, edit the prompts in `ProcessingHelper.ts`. To change which fields come back, edit the schema in `claudeCli.ts`.
 
-To create installable packages for distribution:
+There are no automated tests yet, and lint reports some existing errors.
 
-**For macOS (DMG):**
-```bash
-# Using npm
-npm run package-mac
+## Troubleshooting
 
-# Or using yarn
-yarn package-mac
-```
+- **"Claude Code was not found or is not logged in":** run `claude auth status` to check, then `claude auth login`, and select **Check Again**.
+- **The window is missing:** press `Ctrl+B`, then `Ctrl+]` a few times in case the opacity is very low.
+- **"No coding problem found":** the text may be too small or cut off. Zoom in and capture it again.
+- **A shortcut does nothing:** another app may be using the same one. These shortcuts work system-wide while the app is running, so they also override the same keys in your browser and editor.
+- **You're using the wrong Claude account:** run `claude auth login` with the right one and restart the app. This changes the login for Claude Code everywhere on your computer.
+- **Electron fails to install or start:** use Node 20. The install can fail without an error on Node 24.
 
-**For Windows (Installer):**
-```bash
-# Using npm
-npm run package-win
+## FAQ
 
-# Or using yarn
-yarn package-win
-```
+**Do I need an API key?**
+No. If one is set on your computer, the app ignores it.
 
-The packaged applications will be available in the `release` directory.
+**Does it work on the free Claude plan?**
+No. It needs a plan that includes Claude Code, and Pro is the cheapest one.
 
-**What the scripts do:**
-- Create necessary directories for the application
-- Clean previous builds to ensure a fresh start
-- Build the application in production mode
-- Launch the application in invisible mode
+**Will I be charged more than my subscription?**
+Not by this app. Solves use your plan's included limits. Extra charges are only possible if you have turned on extra usage in your Claude account.
 
-### Notes & Troubleshooting
+**Do I need to keep a terminal open with Claude Code?**
+No. Log in once, and the app starts Claude Code itself.
 
-- **Window Manager Compatibility**: Some window management tools (like Rectangle Pro on macOS) may interfere with the app's window movement. Consider disabling them temporarily.
+**Can I use another AI provider?**
+Not in this version. It is built only for Claude Code.
 
-- **Usage**: Requests count against the limits of the account Claude Code is logged in to.
+## Limitations
 
-- **LLM Customization**: You can easily customize the app to include other LLMs by modifying `claudeCli.ts`, `ProcessingHelper.ts` and related UI components.
+- Tested on Windows 11 with a Claude Team login. The project also builds on macOS and Linux, but the app hasn't been tested there, or on a Pro login.
+- Hiding from screen capture depends on the operating system and the recording app.
+- It needs an internet connection, and it stops working when your plan's limit runs out.
 
-- **Common Issues**:
-  - Run `npm run clean` before starting the app for a fresh build
-  - Use Ctrl+B/Cmd+B multiple times if the window doesn't appear
-  - Adjust window opacity with Ctrl+[/]/Cmd+[/] if needed
-  - For macOS: ensure script has execute permissions (`chmod +x stealth-run.sh`)
+## Use it honestly
 
-## Comparison with Paid Interview Tools
+This is meant for practice and learning. Many interviews don't allow outside help, so check the rules and be honest if you're asked.
 
-| Feature | Premium Tools (Paid) | CodeInterviewAssist (This Project) |
-|---------|------------------------|----------------------------------------|
-| Price | $60/month subscription | Free (uses your Claude plan) |
-| Solution Generation | ✅ | ✅ |
-| Debugging Assistance | ✅ | ✅ |
-| Invisibility | ✅ | ✅ |
-| Multi-language Support | ✅ | ✅ |
-| Time/Space Complexity Analysis | ✅ | ✅ |
-| Window Management | ✅ | ✅ |
-| Auth System | Required | None (Simplified) |
-| Payment Processing | Required | None (Use your own Claude plan) |
-| Privacy | Server-processed | 100% Local Processing |
-| Customization | Limited | Full Source Code Access |
-| Model Selection | Limited | Choice Between Models |
+## License and credits
 
-## Tech Stack
-
-- Electron
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-- Radix UI Components
-- Claude Code
-
-## How It Works
-
-1. **Initial Setup**
-   - Launch the invisible window
-   - Log in to Claude Code if you have not already
-   - Choose your preferred model in the settings
-
-2. **Capturing Problem**
-   - Use global shortcut [Control or Cmd + H] to take screenshots of code problems
-   - Screenshots are automatically added to the queue of up to 2
-   - If needed, remove the last screenshot with [Control or Cmd + L]
-
-3. **Processing**
-   - Press [Control or Cmd + Enter] to analyze the screenshots
-   - AI extracts problem requirements from the screenshots using Claude
-   - The model generates an optimal solution based on the extracted information
-   - All analysis is done through your own Claude Code login
-
-4. **Solution & Debugging**
-   - View the generated solutions with detailed explanations
-   - Use debugging feature by taking more screenshots of error messages or code
-   - Get structured analysis with identified issues, corrections, and optimizations
-   - Toggle between solutions and queue views as needed
-
-5. **Window Management**
-   - Move window using [Control or Cmd + Arrow keys]
-   - Toggle visibility with [Control or Cmd + B]
-   - Adjust opacity with [Control or Cmd + [] and [Control or Cmd + ]]
-   - Window remains invisible to specified screen sharing applications
-   - Start a new problem using [Control or Cmd + R]
-
-6. **Language Selection
-
-   - Easily switch between programming languages with a single click
-   - Use arrow keys for keyboard navigation through available languages
-   - The system dynamically adapts to any languages added or removed from the codebase
-   - Your language preference is saved between sessions
-
-## Adding More AI Models
-
-This application is built with extensibility in mind. You can easily add support for additional LLMs alongside the existing Claude Code integration:
-
-- You can add Deepseek, Grok, or any other AI model as alternative options
-- The application architecture allows for multiple LLM backends to coexist
-- Users can have the freedom to choose their preferred AI provider
-
-To add new models, simply extend the integration in `electron/ProcessingHelper.ts` and add the corresponding UI options in `src/components/Settings/SettingsDialog.tsx`. The modular design makes this straightforward without disrupting existing functionality.
-
-## Configuration
-
-- **Model Selection**: Choose Claude Sonnet, Opus or Fable for solving and debugging
-- **Language**: Select your preferred programming language for solutions
-- **Window Controls**: Adjust opacity, position, and zoom level using keyboard shortcuts
-- **All settings are stored locally** in your user data directory and persist between sessions
-
-## License
-
-This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
-
-### What This Means
-
-- You are free to use, modify, and distribute this software
-- If you modify the code, you must make your changes available under the same license
-- If you run a modified version on a network server, you must make the source code available to users
-- We strongly encourage you to contribute improvements back to the main project
-
-See the [LICENSE-SHORT](LICENSE-SHORT) file for a summary of terms or visit [GNU AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) for the full license text.
-
-### Contributing
-
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for more information.
-
-## Disclaimer and Ethical Usage
-
-This tool is intended as a learning aid and practice assistant. While it can help you understand problems and solution approaches during interviews, consider these ethical guidelines:
-
-- Be honest about using assistance tools if asked directly in an interview
-- Use this tool to learn concepts, not just to get answers
-- Recognize that understanding solutions is more valuable than simply presenting them
-- In take-home assignments, make sure you thoroughly understand any solutions you submit
-
-Remember that the purpose of technical interviews is to assess your problem-solving skills and understanding. This tool works best when used to enhance your learning, not as a substitute for it.
-
-## Support and Questions
-
-If you have questions or need support, please open an issue on the GitHub repository.
-
----
-
-> **Remember:** This is a community resource. If you find it valuable, consider contributing rather than just requesting features. The project grows through collective effort, not individual demands.
+[AGPL-3.0](LICENSE). Built on the open-source [interview-coder-withoupaywall-opensource](https://github.com/j4wg/interview-coder-withoupaywall-opensource), modified in December 2026 to run on Claude Code. Not affiliated with Interview Coder or Anthropic.
