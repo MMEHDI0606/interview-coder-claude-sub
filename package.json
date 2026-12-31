@@ -92,8 +92,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "ibttf",
-        "repo": "interview-coder",
+        "owner": "MMEHDI0606",
+        "repo": "interview-coder-claude-sub",
         "private": false,
         "releaseType": "release"
       }
